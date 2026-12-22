@@ -40,15 +40,22 @@ const decode = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>
 const tag = (xml, t) => { const m = xml.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`)); return m ? decode(m[1]) : ''; };
 const norm = t => t.replace(/[^가-힣a-zA-Z0-9]/g, '').slice(0, 24);
 // 같은 소식을 여러 언론사가 쓴 기사 묶기
-const grams = t => { const s = t.replace(/\[[^\]]*\]/g, '').replace(/[^가-힣a-zA-Z0-9]/g, ''); const g = new Set(); for (let i = 0; i < s.length - 1; i++) g.add(s.slice(i, i + 2)); return g; };
+// 재개발 기사라면 어디에나 나오는 말은 빼고, 남은 말이 비슷한지 봐요
+const COMMON = new RegExp(['주택정비형', '주택재개발', '재개발', '재건축', '정비사업', '사업', '재정비촉진', '구역', '조합', '아파트', '부동산', '(?:협력|용역|대행)?업체', '선정', '입찰공고', ...cfg.regions.map(r => short(r.name))].join('|'), 'g');
+const grams = t => { const s = t.replace(/\[[^\]]*\]/g, '').replace(COMMON, '').replace(/[^가-힣a-zA-Z0-9]/g, ''); const g = new Set(); for (let i = 0; i < s.length - 1; i++) g.add(s.slice(i, i + 2)); return g; };
 const quoted = t => (t.match(/['‘"“]([^'’"”]{4,})['’"”]/g) || []).map(q => q.slice(1, -1).replace(/\s/g, ''));
+// 제목에 나온 구역 이름. 예: '봉천 제 4-1-2구역' → '봉천4-1-2'
+const zones = t => [...t.matchAll(/([가-힣]+)\s*(?:제\s*)?(\d+(?:-\d+)*)\s*(?:재정비촉진|주택재개발)?\s*구역/g)].map(m => m[1].replace(/제$/, '') + m[2]);
 function sameStory(a, b) {
   if (Math.abs(Date.parse(a.p) - Date.parse(b.p)) > 4 * 864e5) return false;
+  const za = zones(a.t), zb = zones(b.t);
+  if (za.length && zb.length && !za.some(z => zb.includes(z))) return false; // 다른 구역이면 다른 소식
   const qa = quoted(a.t), qb = quoted(b.t);
   if (qa.some(q => qb.includes(q))) return true;
   const ga = grams(a.t), gb = grams(b.t); let n = 0;
   for (const v of ga) if (gb.has(v)) n++;
-  return n / Math.max(1, Math.min(ga.size, gb.size)) >= 0.5;
+  const min = Math.min(ga.size, gb.size);
+  return min >= 6 && n / min >= 0.5; // 남은 말이 너무 짧으면 같은 소식인지 알 수 없어요
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
