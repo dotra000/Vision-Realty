@@ -103,6 +103,7 @@ a{color:inherit}
 .links{display:grid;gap:8px;margin-top:14px}
 .lk{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none}
 .lk .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:light-dark(var(--paper2),var(--wine));color:light-dark(var(--deep),var(--gold))}
+.lk[hidden]{display:none}
 .lk.dark .ic{background:var(--wine);color:var(--gold)}
 .lk b{display:block;font-size:15px}
 .lk small{font-size:12.5px;color:var(--mute)}
@@ -160,6 +161,7 @@ footer{font-size:12px;color:var(--mute);text-align:center;margin-top:20px;line-h
 <div class="links">
   <a class="lk" href="./"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><span><b id="lMarketT">아파트 실거래가</b><small id="lMarket">매일 새벽 국토부 자료로 갱신</small></span><span class="go">›</span></a>
   <a class="lk dark" href="news.html"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span><span><b id="lNewsT">부동산 뉴스</b><small id="lNews">우리 동네 소식</small></span><span class="go">›</span></a>
+  <a class="lk" id="lBlog" target="_blank" rel="noopener" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span><b id="lBlogT">블로그</b><small>매물과 동네 이야기를 더 볼 수 있어요</small></span><span class="go">›</span></a>
 </div>
 
 <footer id="foot"></footer>
@@ -190,6 +192,7 @@ const big=(OFFICE.callMobile!==false&&mob)?mob:(tel||mob);
 if(big)$('aCall').href='tel:'+big;else $('aCall').remove();
 if(OFFICE.kakao)$('aKakao').href=OFFICE.kakao;else $('aKakao').remove();
 if(!!mob!==!!OFFICE.kakao&&document.querySelector('.acts .wide'))document.querySelector('.acts .wide').style.gridColumn='1/-1';
+if(OFFICE.blog){$('lBlog').href=/^https?:\/\//i.test(OFFICE.blog)?OFFICE.blog:'https://'+OFFICE.blog;$('lBlogT').textContent=`${$('fName').textContent} 블로그`;$('lBlog').hidden=false}
 $('fAddr').textContent=OFFICE.address;
 if(!OFFICE.photo&&!OFFICE.logo)document.querySelector('.front').style.minHeight='400px';
 if(OFFICE.photo){$('photo').src=OFFICE.photo;$('photo').alt=(OFFICE.ceo||OFFICE.name)+' 사진';$('photo').hidden=false}

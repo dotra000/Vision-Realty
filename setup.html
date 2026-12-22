@@ -92,6 +92,7 @@ pre{background:#1a1d24;color:#e6e9f0;border-radius:12px;padding:12px;font-size:1
   </div>
   <label for="address">사무실 주소</label><input type="text" id="address" placeholder="예: 서울시 서초구 신반포로3길 8, 1층">
   <label for="kakao">카카오톡 오픈채팅 주소 <small>(선택, 노란 '카톡 상담' 버튼이 생겨요)</small></label><input type="url" id="kakao" placeholder="https://open.kakao.com/o/...">
+  <label for="blog">블로그 주소 <small>(선택, 명함 아래에 블로그 버튼이 생겨요)</small></label><input type="url" id="blog" placeholder="https://blog.naver.com/...">
   <label for="slogan">영문 문구 <small>(선택, 명함 이름 아래 작은 글씨. 예: TRUSTED ADVISOR)</small></label><input type="text" id="slogan">
   <label for="callMobile">명함의 큰 '전화 상담하기' 버튼은</label>
   <select id="callMobile"><option value="1">휴대폰으로 연결</option><option value="0">사무실 전화로 연결</option></select>
@@ -208,7 +209,7 @@ $('groups').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 let areaTouched=false;$('area').oninput=()=>{areaTouched=true;upd(true)};
 
 // 결과
-const F=['name','ceo','position','phone','mobile','regNo','bizNo','address','kakao','slogan'];
+const F=['name','ceo','position','phone','mobile','regNo','bizNo','address','kakao','blog','slogan'];
 F.forEach(f=>$(f).oninput=()=>upd(true));$('callMobile').onchange=()=>upd(true);$('extra').oninput=()=>upd(true);$('shop').onchange=()=>upd(true);
 function build(){
   const o={};F.forEach(f=>o[f]=$(f).value.trim());if(!o.position)o.position='대표 공인중개사';
