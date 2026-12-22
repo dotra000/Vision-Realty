@@ -3,6 +3,7 @@
 // 구글 뉴스가 응답하지 않으면 기존 news.json 을 그대로 두고 조용히 끝나요.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { loadConfig, newsWords, short, ROOT } from './config.mjs';
+import { isVague, realDate } from './newsdate.mjs';
 
 const cfg = loadConfig();
 if (!cfg.ready) { console.log('config.json 이 아직 비어 있어서 뉴스는 건너뛰어요.'); process.exit(0); }
@@ -92,8 +93,28 @@ for (const q of QUERIES) {
 if (ok === 0) { console.log('::warning::구글 뉴스를 하나도 받지 못해서 기존 news.json 을 그대로 둡니다.'); process.exit(0); }
 
 const since = Date.now() - KEEP_DAYS * 864e5;
+// 구글 날짜가 어림잡은 것이면 원문 날짜로 바꾸고, 확인되지 않으면 싣지 않아요 (v: 원문에서 확인한 기사)
+const checked = new Map(old.filter(x => x.v).map(x => [x.u, x.p]));
+let dropped = 0;
+async function trueDate(x) {
+  if (x.v || !isVague(x.p)) return x;
+  if (!checked.has(x.u)) { checked.set(x.u, await realDate(x.u)); await sleep(800); }
+  const p = checked.get(x.u);
+  if (p && Date.parse(p) >= since) return { ...x, p, v: 1 };
+  dropped++;
+  console.log(`뺀 기사 (${p ? '원문 날짜 ' + p.slice(0, 10) : '날짜 확인 안 됨'}): ${x.t}`);
+  return null;
+}
+const dated = [], seen = new Set();
+for (const x of [...found, ...old]) {
+  if (Date.parse(x.p) < since || seen.has(x.u)) continue;
+  seen.add(x.u);
+  const y = await trueDate(x);
+  if (y) dated.push(y);
+}
+
 const seenU = new Set(), seenT = new Set(), items = [];
-for (const x of [...found, ...old].sort((a, b) => b.p.localeCompare(a.p))) {
+for (const x of dated.sort((a, b) => b.p.localeCompare(a.p))) {
   if (Date.parse(x.p) < since || Date.parse(x.p) > Date.now() + 36e5) continue;
   const nt = norm(x.t);
   if (seenU.has(x.u) || seenT.has(nt) || items.some(k => sameStory(k, x))) continue;
@@ -101,4 +122,4 @@ for (const x of [...found, ...old].sort((a, b) => b.p.localeCompare(a.p))) {
 }
 const outItems = items.slice(0, KEEP_MAX);
 writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), groups: cfg.groups.map(g => g.name), items: outItems }));
-console.log(`뉴스 ${outItems.length}건 저장 (이번에 찾은 관련 기사 ${found.length}건)`);
+console.log(`뉴스 ${outItems.length}건 저장 (이번에 찾은 관련 기사 ${found.length}건, 날짜 문제로 뺀 기사 ${dropped}건)`);
