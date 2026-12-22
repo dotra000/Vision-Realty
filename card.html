@@ -177,7 +177,7 @@ const won=v=>{const e=Math.floor(v/10000),m=v%10000;return (e?e+'억':'')+(e&&m?
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 
 document.title=`${OFFICE.name}${OFFICE.ceo?' · '+OFFICE.ceo+' 대표':''} 모바일 명함`;
-$('fName').textContent=OFFICE.name;$('fCeo').textContent=OFFICE.ceo||'';$('fPos').textContent=OFFICE.position||'대표 공인중개사';$('fKind').textContent=OFFICE.slogan||'';
+$('fName').textContent=OFFICE.name.replace(/\s*공인중개사사무소$/,'')||OFFICE.name;$('fCeo').textContent=OFFICE.ceo||'';$('fPos').textContent=OFFICE.position||'대표 공인중개사';$('fKind').textContent=OFFICE.slogan||'';
 if(!OFFICE.ceo)$('fPos').parentNode.remove();
 if(OFFICE.logo){$('logo').src=OFFICE.logo;$('logo').alt=OFFICE.name+' 로고';$('logo').hidden=false;document.querySelector('link[rel=icon]').href=OFFICE.logo}
 $('tDate').textContent=`오늘의 ${AREA} 시세`;$('bTitle').textContent=`오늘의 ${AREA}`;
