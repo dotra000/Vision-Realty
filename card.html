@@ -100,6 +100,37 @@ a{color:inherit}
 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:72px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
 .act svg,.call svg{width:22px;height:22px;flex:none}
 .act svg{color:var(--pink2)}
+/* 매물 접수 */
+.lk.sell{width:100%;margin-top:14px;font:inherit;color:inherit;text-align:left;cursor:pointer;border-color:var(--pink)}
+.lk.sell .ic{background:var(--pink);color:var(--on)}
+.sell small{display:block;word-break:keep-all}
+.sheet{width:100%;max-width:440px;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:rgba(0,0,0,.55)}
+.sheet [hidden]{display:none}.done{outline:0}
+.sheet form,.sheet .done{padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+.sh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:14px 10px 8px 18px}
+.sh h2{font-size:19px;margin:0}
+.sh button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;cursor:pointer}
+.sheet fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+.sheet legend,.fl{display:block;font-size:14px;font-weight:700;padding:0;margin:0 0 6px}
+.fl small,.sheet legend small{font-weight:500;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:999px;font-size:15px;font-weight:600}
+.pick input:checked+span{background:var(--pink);border-color:var(--pink);color:var(--on)}
+.pick input:focus-visible+span{outline:3px solid var(--pink2);outline-offset:2px}
+.fd{margin-bottom:14px;flex:1;min-width:0}.fd[hidden]{display:none}.two{display:flex;gap:10px}
+.fd input,.fd textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px}
+.fd textarea{display:block;resize:vertical}
+.fd [aria-invalid=true]{border-color:var(--up)}
+.err{color:light-dark(var(--up),var(--upd));font-size:13px;margin:5px 0 0}
+.send{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--pink);color:var(--on);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.send.sub{background:none;border:1px solid var(--line);color:var(--ink);margin-top:8px;font-size:15px;min-height:48px}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0;word-break:keep-all}
+.done pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;background:var(--bg);border-radius:12px;padding:12px 14px;margin:12px 0}
+#sTo{white-space:nowrap}
+.done p{margin:4px 0;word-break:keep-all}
 .links{display:grid;gap:8px;margin-top:14px}
 .lk{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none}
 .lk .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:light-dark(var(--paper2),var(--wine));color:light-dark(var(--deep),var(--gold))}
@@ -158,6 +189,36 @@ footer{font-size:12px;color:var(--mute);text-align:center;margin-top:20px;line-h
   <button class="act" id="aShare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>명함 보내기</button>
 </div>
 
+<button class="lk sell" id="aSell" type="button" aria-haspopup="dialog"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 12v5M9.5 14.5h5"/></svg></span><span><b>매물 접수하기</b><small>팔거나 세놓을 집·상가를 알려 주세요</small></span><span class="go">›</span></button>
+
+<dialog class="sheet" id="sell" aria-labelledby="sellT">
+  <div class="sh"><h2 id="sellT">매물 접수</h2><button type="button" id="sellX" aria-label="닫기">×</button></div>
+  <form id="sellF" novalidate>
+    <fieldset><legend>거래 종류</legend><div class="pick" id="sDeal"></div></fieldset>
+    <fieldset><legend>매물 종류</legend><div class="pick" id="sKind"></div></fieldset>
+    <div class="fd"><label class="fl" for="sLoc">매물 위치</label><input id="sLoc" maxlength="80" autocomplete="off" aria-describedby="sErr"><p class="err" id="sErr" hidden>매물 위치를 적어 주세요</p></div>
+    <div class="two">
+      <div class="fd"><label class="fl" for="sPrice" id="sPriceL"></label><input id="sPrice" maxlength="30" autocomplete="off"></div>
+      <div class="fd" id="sRentW" hidden><label class="fl" for="sRent">월세</label><input id="sRent" maxlength="30" autocomplete="off" placeholder="예: 80만"></div>
+    </div>
+    <div class="two">
+      <div class="fd"><label class="fl" for="sArea">면적 <small>(선택)</small></label><input id="sArea" maxlength="20" autocomplete="off" placeholder="예: 25평"></div>
+      <div class="fd"><label class="fl" for="sMove">입주 가능일 <small>(선택)</small></label><input id="sMove" maxlength="30" autocomplete="off" placeholder="예: 3월 이후"></div>
+    </div>
+    <div class="fd"><label class="fl" for="sMemo">더 알려 주실 내용 <small>(선택)</small></label><textarea id="sMemo" rows="2" maxlength="300" placeholder="예: 올수리, 현재 세입자 거주 중"></textarea></div>
+    <div class="fd"><label class="fl" for="sName">성함 <small>(선택)</small></label><input id="sName" maxlength="20" autocomplete="name"></div>
+    <button class="send" type="submit">문자로 접수하기</button>
+    <p class="hint">적은 내용이 담긴 문자 창이 열려요. 전송을 눌러야 접수돼요. 이 페이지에는 저장되지 않아요.</p>
+  </form>
+  <div class="done" id="sellD" tabindex="-1" hidden>
+    <p><b>문자 창에서 전송을 눌러 주세요</b></p>
+    <p class="hint">문자 창이 열리지 않으면 내용을 복사해 <b id="sTo"></b>로 보내 주세요. 사진은 문자에 함께 붙여 보내실 수 있어요.</p>
+    <pre id="sText"></pre>
+    <button class="send" type="button" id="sCopy">내용 복사하기</button>
+    <button class="send sub" type="button" id="sBack">내용 고치기</button>
+  </div>
+</dialog>
+
 <div class="links">
   <a class="lk" href="./"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><span><b id="lMarketT">아파트 실거래가</b><small id="lMarket">매일 새벽 국토부 자료로 갱신</small></span><span class="go">›</span></a>
   <a class="lk dark" href="news.html"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span><span><b id="lNewsT">부동산 뉴스</b><small id="lNews">우리 동네 소식</small></span><span class="go">›</span></a>
@@ -207,6 +268,53 @@ flip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDe
 $('tick').onclick=()=>{setFlip(true);flip.scrollIntoView({behavior:'smooth',block:'center'})};
 if(location.hash==='#back')setFlip(true);
 else setTimeout(()=>{if(!flip.classList.contains('on')){flip.classList.add('peek');flip.addEventListener('animationend',()=>flip.classList.remove('peek'),{once:true})}},1400);
+
+// 매물 접수: 적은 내용을 문자 앱으로 넘겨요 (서버에 저장하지 않아요)
+if(!mob){$('aSell').remove();$('sell').remove()}
+else{
+  const dlg=$('sell'),val=id=>$(id).value.trim();
+  const radios=(box,name,list)=>{$(box).innerHTML=list.map((v,i)=>`<label><input type="radio" name="${name}" value="${v}"${i?'':' checked'}><span>${v}</span></label>`).join('')};
+  radios('sDeal','deal',['매매','전세','월세']);
+  radios('sKind','kind',['아파트','빌라·주택','오피스텔','원룸','상가','사무실','건물·토지']);
+  const picked=n=>dlg.querySelector(`input[name=${n}]:checked`).value;
+  const priceName=()=>picked('deal')==='매매'?'희망 매매가':'보증금';
+  const sync=()=>{
+    const d=picked('deal');
+    $('sPriceL').innerHTML=priceName()+(d==='월세'?'':' <small>(미정이면 비워 두세요)</small>');
+    $('sPrice').placeholder={매매:'예: 8억 5천',전세:'예: 4억',월세:'예: 5천만'}[d];
+    $('sRentW').hidden=d!=='월세';
+    $('sLoc').placeholder=picked('kind')==='아파트'?'예: 봉천동 ○○아파트 101동 5층':'예: 봉천동 123-4, 2층';
+  };
+  const view=done=>{$('sellF').hidden=done;$('sellD').hidden=!done;dlg.scrollTop=0};
+  const bad=v=>{$('sErr').hidden=!v;$('sLoc').setAttribute('aria-invalid',v)};
+  const message=()=>[
+    '[매물 접수]',`${picked('kind')} ${picked('deal')}`,`위치: ${val('sLoc')}`,
+    `${priceName()}: ${val('sPrice')||'미정'}`,
+    picked('deal')==='월세'&&`월세: ${val('sRent')||'미정'}`,
+    val('sArea')&&`면적: ${val('sArea')}`,val('sMove')&&`입주 가능일: ${val('sMove')}`,
+    val('sMemo')&&`내용: ${val('sMemo')}`,val('sName')&&`성함: ${val('sName')}`,
+  ].filter(Boolean).join('\n');
+  $('sTo').textContent=OFFICE.mobile;
+  $('sellF').addEventListener('change',sync);sync();
+  $('sLoc').oninput=()=>bad(false);
+  $('aSell').onclick=()=>{view(false);dlg.showModal();document.documentElement.style.overflow='hidden'};
+  $('sellX').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>{document.documentElement.style.overflow=''});
+  dlg.addEventListener('click',e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)dlg.close()});
+  $('sellF').onsubmit=e=>{
+    e.preventDefault();
+    if(!val('sLoc')){bad(true);$('sLoc').focus();return}
+    const text=message();$('sText').textContent=text;$('sCopy').textContent='내용 복사하기';view(true);$('sellD').focus();
+    // 아이폰은 본문 앞에 &, 안드로이드는 ? 를 써요
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    location.href=`sms:${mob}${ios?'&':'?'}body=${encodeURIComponent(text)}`;
+  };
+  $('sBack').onclick=()=>view(false);
+  $('sCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('sText').textContent);$('sCopy').textContent='복사했어요'}
+    catch(e){getSelection().selectAllChildren($('sText'));$('sCopy').textContent='위 내용을 길게 눌러 복사해 주세요'}
+  };
+}
 
 // 연락처 저장 (vCard)
 $('aSave').onclick=()=>{
