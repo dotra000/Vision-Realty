@@ -1,21 +1,48 @@
 {
   "office": {
-    "name": "",
-    "ceo": "",
+    "name": "비전부동산공인중개사사무소",
+    "ceo": "홍선영",
     "position": "대표 공인중개사",
-    "phone": "",
-    "mobile": "",
-    "regNo": "",
-    "bizNo": "",
-    "address": "",
+    "phone": "02-873-8600",
+    "mobile": "010-4951-5334",
+    "regNo": "11620-2025-00056",
+    "bizNo": "855-26-01980",
+    "address": "서울시 관악구 봉천로 371, 1층",
     "kakao": "",
     "slogan": "",
     "callMobile": true,
-    "logo": "",
-    "photo": ""
+    "logo": "20250708_184911.png",
+    "photo": "KakaoTalk_20250628_175153426.jpg"
   },
-  "area": "",
-  "color": "#1f5fd1",
-  "regions": [],
-  "groups": []
+  "area": "봉천·신림·남현",
+  "color": "#d6336c",
+  "regions": [
+    {
+      "code": "11620",
+      "name": "서울 관악구"
+    }
+  ],
+  "groups": [
+    {
+      "name": "봉천",
+      "code": "11620",
+      "dongs": [
+        "봉천동"
+      ]
+    },
+    {
+      "name": "신림",
+      "code": "11620",
+      "dongs": [
+        "신림동"
+      ]
+    },
+    {
+      "name": "남현",
+      "code": "11620",
+      "dongs": [
+        "남현동"
+      ]
+    }
+  ]
 }
