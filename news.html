@@ -94,7 +94,7 @@ const DOW='일월화수목금토';
 const st={reg:-1,q:'',shown:20};
 let NEWS=[];
 
-document.title=`${CFG.area} 부동산 뉴스`;$('h1').innerHTML=esc(CFG.area)+'<br>부동산 뉴스';$('areaN').textContent=REG.join('·');
+document.title=`${CFG.area} 부동산 뉴스`;$('h1').innerHTML=esc(CFG.area)+'<br>부동산 뉴스';$('areaN').textContent=CFG.area;
 $('oname').textContent=OFFICE.logo?'':OFFICE.name;
 if(OFFICE.logo){$('logo').innerHTML=`<img alt="${esc(OFFICE.name)} 로고" src="${esc(OFFICE.logo)}">`;document.querySelector('link[rel=icon]').href=OFFICE.logo}else $('logo').remove();
 const PH=OFFICE.phone||OFFICE.mobile||'';$('callNo').textContent=PH;if(PH)$('call').href='tel:'+PH.replace(/[^0-9]/g,'');else $('call').remove();
